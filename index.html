@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Запись учеников | Репетитор</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 20px;
+        }
+        .card {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            padding: 28px 30px 35px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+            transition: 0.2s;
+        }
+        .header-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 6px;
+        }
+        .header-wrapper .header-icon {
+            flex-shrink: 0;
+            width: 72px;
+            height: 72px;
+            object-fit: contain;
+        }
+        .header-wrapper h2 {
+            margin: 0;
+            flex: 1;
+        }
+        @media (max-width: 600px) {
+            .header-wrapper .header-icon { width: 48px; height: 48px; }
+            .header-wrapper h2 { font-size: 20px; }
+        }
+        h2 {
+            font-weight: 600;
+            font-size: 26px;
+            color: #0b1a33;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .subhead {
+            color: #475569;
+            font-size: 14px;
+            margin-bottom: 28px;
+            border-left: 4px solid #2563eb;
+            padding-left: 14px;
+            background: #f1f5f9;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.6;
+            padding: 10px 16px;
+        }
+        .subhead strong { color: #0b1a33; }
+        .form-grid { display: flex; flex-direction: column; gap: 20px; }
+        .field-group { display: flex; flex-direction: column; gap: 6px; }
+        .field-group label { font-weight: 500; font-size: 14px; color: #1e293b; display: flex; align-items: center; gap: 6px; }
+        input, select {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 12px 18px;
+            font-size: 15px;
+            transition: 0.15s;
+            outline: none;
+            width: 100%;
+            color: #0f172a;
+        }
+        input:focus, select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+        }
+        .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .row-4col { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 18px; }
+        .btn {
+            background: #2563eb;
+            border: none;
+            border-radius: 40px;
+            padding: 14px 22px;
+            font-weight: 600;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.3px;
+            border: 1px solid transparent;
+        }
+        .btn:hover:not(:disabled) { background: #1d4ed8; transform: scale(0.98); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; background: #94a3b8; box-shadow: none; }
+        .btn-warning { background: #f59e0b; }
+        .btn-warning:hover:not(:disabled) { background: #d97706; }
+        .btn-danger { background: #ef4444; }
+        .btn-danger:hover:not(:disabled) { background: #dc2626; }
+        .btn-success { background: #16a34a; }
+        .btn-success:hover:not(:disabled) { background: #15803d; }
+        .btn-secondary { background: #f1f5f9; color: #1e293b; border-color: #e2e8f0; }
+        .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-top: 12px;
+            padding-top: 14px;
+            border-top: 1px solid #e9edf2;
+        }
+        .calendar-section {
+            margin-top: 28px;
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 18px 16px 16px;
+            border: 1px solid #e9edf2;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .calendar-header h4 { margin: 0; font-weight: 600; font-size: 17px; color: #0b1a33; }
+        .calendar-legend { display: flex; gap: 16px; font-size: 13px; color: #475569; }
+        .calendar-legend span { display: flex; align-items: center; gap: 6px; }
+        .legend-free { display: inline-block; width: 14px; height: 14px; background: #e2e8f0; border-radius: 4px; }
+        .legend-booked { display: inline-block; width: 14px; height: 14px; background: #2563eb; border-radius: 4px; }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: 80px repeat(6, 1fr);
+            gap: 6px;
+            font-size: 14px;
+        }
+        .calendar-cell {
+            background: white;
+            border-radius: 12px;
+            padding: 8px 6px;
+            min-height: 52px;
+            border: 1px solid #e9edf2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: 0.1s;
+            position: relative;
+            cursor: default;
+        }
+        .calendar-cell.time-label {
+            background: transparent;
+            border: none;
+            font-weight: 500;
+            color: #475569;
+            justify-content: flex-end;
+            align-items: flex-end;
+            padding-right: 10px;
+            min-height: 40px;
+            cursor: default;
+        }
+        .calendar-cell.day-header {
+            background: #f1f5f9;
+            border: none;
+            font-weight: 600;
+            color: #0b1a33;
+            min-height: 32px;
+            padding: 4px;
+            border-radius: 20px;
+            cursor: default;
+        }
+        .calendar-cell.booked {
+            background: #dbeafe;
+            border-color: #93b4f0;
+            color: #1e3a8a;
+            font-weight: 500;
+            font-size: 12px;
+            cursor: default;
+            position: relative;
+        }
+        .calendar-cell.booked .child-name { font-weight: 600; font-size: 13px; color: #1e40af; }
+        .calendar-cell.booked .time-tag { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+        .calendar-cell.free { background: #ffffff; color: #94a3b8; font-size: 12px; cursor: default; }
+        .calendar-cell.free::after { content: "·"; font-size: 20px; line-height: 1; color: #cbd5e1; }
+        .calendar-cell.day-header small { font-weight: 400; font-size: 11px; color: #64748b; }
+        .calendar-cell.booked .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            width: 240px;
+            background: #0f172a;
+            color: #f1f5f9;
+            text-align: left;
+            border-radius: 12px;
+            padding: 12px 14px;
+            position: absolute;
+            z-index: 100;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: opacity 0.2s, visibility 0.2s;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.6;
+            pointer-events: none;
+        }
+        .calendar-cell.booked .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: #0f172a transparent transparent transparent;
+        }
+        .calendar-cell.booked.tooltips-active:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+        .calendar-cell.booked .tooltip .tooltip-name { font-weight: 600; color: #93c5fd; }
+        .calendar-cell.booked .tooltip .tooltip-label { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+        .status-bar {
+            margin-top: 20px;
+            padding: 14px 20px;
+            background: #f1f5f9;
+            border-radius: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: #0b1a33;
+            border: 1px solid #e2e8f0;
+        }
+        .status-bar .status-item { display: flex; align-items: center; gap: 8px; }
+        .status-bar .status-label { color: #64748b; font-weight: 500; }
+        .status-bar .status-value { font-weight: 600; color: #0b1a33; }
+        .status-bar .status-value.highlight { color: #2563eb; }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: white;
+            border-radius: 28px;
+            max-width: 1200px;
+            width: 100%;
+            max-height: 90vh;
+            padding: 30px 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .modal-header h3 { margin: 0; font-size: 22px; color: #0b1a33; font-weight: 600; }
+        .modal-close { background: none; border: none; font-size: 28px; cursor: pointer; color: #94a3b8; transition: 0.15s; padding: 0 8px; }
+        .modal-close:hover { color: #0b1a33; }
+        .modal-body { overflow-y: auto; flex: 1; }
+        .modal-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .modal-table th { background: #f1f5f9; padding: 12px 14px; text-align: left; font-weight: 600; color: #0b1a33; border-bottom: 2px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
+        .modal-table td { padding: 10px 14px; border-bottom: 1px solid #e9edf2; vertical-align: middle; }
+        .modal-table tr:hover td { background: #f8fafc; }
+        .modal-table input, .modal-table select {
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            width: 100%;
+            min-width: 80px;
+        }
+        .modal-table input:focus, .modal-table select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        .modal-table .btn-delete-row { background: #fee2e2; border: none; border-radius: 30px; padding: 6px 14px; color: #991b1b; cursor: pointer; font-size: 13px; transition: 0.15s; white-space: nowrap; }
+        .modal-table .btn-delete-row:hover { background: #fecaca; }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            padding-top: 20px;
+            border-top: 1px solid #e9edf2;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .modal-footer .btn { padding: 10px 24px; font-size: 14px; }
+        .empty-table-msg { text-align: center; color: #94a3b8; padding: 40px 0; font-size: 16px; }
+        #editBtn { display: none; }
+        #editBtn.visible { display: inline-flex; }
+
+        .save-status { font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 8px; }
+        .save-status .saved { color: #16a34a; }
+        .save-status .unsaved { color: #ef4444; }
+        .save-status .file-connected { color: #2563eb; }
+
+        .file-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .file-controls .btn-sm { padding: 6px 14px; font-size: 13px; border-radius: 30px; }
+        .file-status {
+            font-size: 13px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .file-status .connected { color: #16a34a; }
+        .file-status .disconnected { color: #ef4444; }
+
+        @media (max-width: 700px) {
+            .row-2col, .row-4col { grid-template-columns: 1fr; gap: 12px; }
+            .card { padding: 20px; }
+            .calendar-grid { grid-template-columns: 60px repeat(6, 1fr); gap: 4px; font-size: 12px; }
+            .calendar-cell { padding: 4px 3px; min-height: 42px; }
+            .calendar-cell.time-label { padding-right: 4px; font-size: 11px; }
+            .calendar-cell.booked .tooltip { width: 180px; left: 0; transform: translateX(0); font-size: 11px; padding: 8px 10px; }
+            .modal { padding: 20px 16px; }
+            .modal-table { font-size: 12px; }
+            .modal-table th, .modal-table td { padding: 6px 8px; }
+            .modal-table input, .modal-table select { padding: 4px 8px; font-size: 11px; min-width: 60px; }
+            .status-bar { flex-direction: column; align-items: stretch; gap: 8px; font-size: 13px; }
+        }
+        @media (max-width: 480px) {
+            .calendar-grid { grid-template-columns: 50px repeat(6, 1fr); gap: 3px; font-size: 10px; }
+            .calendar-cell { padding: 2px 2px; min-height: 34px; border-radius: 8px; }
+            .calendar-cell.booked .child-name { font-size: 10px; }
+            .calendar-cell.time-label { font-size: 9px; padding-right: 2px; }
+            .calendar-cell.booked .tooltip { width: 150px; font-size: 10px; padding: 6px 8px; }
+            .modal-table { font-size: 10px; }
+            .modal-table th, .modal-table td { padding: 4px 4px; }
+            .modal-table input, .modal-table select { padding: 2px 4px; font-size: 10px; min-width: 40px; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header-wrapper">
+        <img src="symbol_cut.png" alt="EasyEnglishLogo" class="header-icon">
+        <h2>📚 Запись учеников</h2>
+    </div>
+
+    <div class="subhead">
+        <strong>✂️ Как записаться:</strong> заполните данные ребенка и родителя, выберите <strong>2 дня</strong> (один из Пн-Ср, другой из Чт-Сб) с промежутком минимум 1 день.
+        <br><span style="font-size:12px; color:#64748b;">💾 Данные сохраняются в файл data.txt (кнопка "Подключить файл")</span>
+    </div>
+
+    <form id="registrationForm" class="form-grid">
+        <div class="row-2col">
+            <div class="field-group">
+                <label for="childName">👶 Имя ребенка</label>
+                <input type="text" id="childName" placeholder="Например: Артём П" required>
+            </div>
+            <div class="field-group">
+                <label for="childClass">📚 Класс</label>
+                <input type="text" id="childClass" placeholder="Например: 5">
+            </div>
+        </div>
+
+        <div class="row-2col">
+            <div class="field-group">
+                <label for="parentName">👤 Имя Отчество родителя</label>
+                <input type="text" id="parentName" placeholder="Иванова Анна Петровна" required>
+            </div>
+            <div class="field-group">
+                <label for="parentPhone">📱 Телефон родителя</label>
+                <input type="tel" id="parentPhone" placeholder="+7 (999) 123-45-67" required>
+            </div>
+        </div>
+
+        <div class="row-4col">
+            <div class="field-group">
+                <label for="daySelect1">📅 День 1 (Пн, Вт, Ср)</label>
+                <select id="daySelect1">
+                    <option value="">— выберите —</option>
+                    <option value="Пн">Понедельник</option>
+                    <option value="Вт">Вторник</option>
+                    <option value="Ср">Среда</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label for="timeSelect1">⏰ Время 1</label>
+                <select id="timeSelect1">
+                    <option value="14:00-14:50">14:00 – 14:50</option>
+                    <option value="15:00-15:50">15:00 – 15:50</option>
+                    <option value="16:00-16:50">16:00 – 16:50</option>
+                    <option value="17:00-17:50">17:00 – 17:50</option>
+                    <option value="18:00-18:50">18:00 – 18:50</option>
+                    <option value="19:00-19:50">19:00 – 19:50</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label for="daySelect2">📅 День 2 (Чт, Пт, Сб)</label>
+                <select id="daySelect2">
+                    <option value="">— не выбран —</option>
+                    <option value="Чт">Четверг</option>
+                    <option value="Пт">Пятница</option>
+                    <option value="Сб">Суббота</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label for="timeSelect2">⏰ Время 2</label>
+                <select id="timeSelect2">
+                    <option value="14:00-14:50">14:00 – 14:50</option>
+                    <option value="15:00-15:50">15:00 – 15:50</option>
+                    <option value="16:00-16:50">16:00 – 16:50</option>
+                    <option value="17:00-17:50">17:00 – 17:50</option>
+                    <option value="18:00-18:50">18:00 – 18:50</option>
+                    <option value="19:00-19:50">19:00 – 19:50</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit" id="registerBtn" class="btn">✏️ Записаться</button>
+            <button type="button" id="undoBtn" class="btn btn-danger btn-sm" disabled>↩️ Отменить последнюю</button>
+            <button type="button" id="editBtn" class="btn btn-secondary btn-sm">✏️ Редактировать</button>
+            <div class="file-controls">
+                <button type="button" id="connectFileBtn" class="btn btn-success btn-sm">📂 Подключить файл</button>
+                <button type="button" id="saveFileBtn" class="btn btn-secondary btn-sm" disabled>💾 Сохранить</button>
+                <span class="file-status">
+                    <span id="fileStatusIndicator">🔴 Файл не подключён</span>
+                </span>
+            </div>
+        </div>
+    </form>
+
+    <div class="calendar-section">
+        <div class="calendar-header">
+            <h4>📅 Недельный календарь</h4>
+            <div class="calendar-legend">
+                <span><span class="legend-free"></span> свободно</span>
+                <span><span class="legend-booked"></span> занято</span>
+            </div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-item">
+            <span class="status-label">📊 Свободных мест:</span>
+            <span class="status-value highlight" id="statusSlotCount">18</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">👤 Последнее изменение:</span>
+            <span class="status-value" id="statusLastEditor">—</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">🕐 Последнее изменение:</span>
+            <span class="status-value" id="statusLastTime">—</span>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно -->
+<div id="editModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✏️ Редактирование записей</h3>
+            <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-danger" id="resetFromModalBtn">♻️ Сбросить все</button>
+            <button type="button" class="btn btn-secondary" id="modalCancel">Отмена</button>
+            <button type="button" class="btn btn-success" id="modalSave">💾 Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    //  1. РАБОТА С ФАЙЛОМ data.txt (через кнопку "Подключить файл")
+    // ============================================================
+    
+    let fileHandle = null;
+    let fileName = null;
+    let isFileConnected = false;
+    let isDataChanged = false;
+    
+    const fileStatusIndicator = document.getElementById('fileStatusIndicator');
+    const connectFileBtn = document.getElementById('connectFileBtn');
+    const saveFileBtn = document.getElementById('saveFileBtn');
+
+    // --- Подключение файла по кнопке ---
+    async function connectFile() {
+        try {
+            // Пробуем открыть существующий файл
+            const [handle] = await window.showOpenFilePicker({
+                types: [{
+                    description: 'Текстовые файлы',
+                    accept: { 'text/plain': ['.txt'] }
+                }],
+                multiple: false
+            });
+            
+            fileHandle = handle;
+            fileName = handle.name;
+            isFileConnected = true;
+            
+            // Загружаем данные из файла
+            const file = await fileHandle.getFile();
+            const content = await file.text();
+            
+            if (content.trim()) {
+                const data = JSON.parse(content);
+                registrations = data.registrations || [];
+                availableSlots = data.availableSlots || getInitialSlots();
+                lastEditorName = data.lastEditor || null;
+                lastEditTime = data.lastTime || null;
+            } else {
+                // Если файл пустой — сохраняем текущие данные
+                await saveToFile();
+            }
+            
+            updateFileStatus();
+            refreshAllUI();
+            saveFileBtn.disabled = false;
+            
+            alert(`✅ Файл "${fileName}" подключён! Данные загружены.`);
+            
+        } catch (err) {
+            if (err.name === 'AbortError' || err.message?.includes('abort')) {
+                // Пользователь отменил выбор
+                return;
+            }
+            console.error('Ошибка подключения файла:', err);
+            alert('❌ Не удалось подключить файл. Попробуйте ещё раз.');
+        }
+    }
+
+    // --- Создание нового файла ---
+    async function createNewFile() {
+        try {
+            const handle = await window.showSaveFilePicker({
+                suggestedName: 'data.txt',
+                types: [{
+                    description: 'Текстовый файл',
+                    accept: { 'text/plain': ['.txt'] }
+                }]
+            });
+            
+            fileHandle = handle;
+            fileName = handle.name;
+            isFileConnected = true;
+            
+            // Сохраняем текущие данные в новый файл
+            await saveToFile();
+            
+            updateFileStatus();
+            saveFileBtn.disabled = false;
+            
+            alert(`✅ Файл "${fileName}" создан! Данные сохранены.`);
+            
+        } catch (err) {
+            if (err.name === 'AbortError' || err.message?.includes('abort')) {
+                return;
+            }
+            console.error('Ошибка создания файла:', err);
+            alert('❌ Не удалось создать файл.');
+        }
+    }
+
+    // --- Сохранение в файл ---
+    async function saveToFile() {
+        if (!fileHandle) {
+            alert('❌ Сначала подключите файл (кнопка "Подключить файл").');
+            return false;
+        }
+        
+        try {
+            const data = {
+                registrations: registrations,
+                availableSlots: availableSlots,
+                lastEditor: lastEditorName,
+                lastTime: lastEditTime,
+                savedAt: new Date().toISOString()
+            };
+            
+            const writable = await fileHandle.createWritable();
+            await writable.write(JSON.stringify(data, null, 2));
+            await writable.close();
+            
+            isDataChanged = false;
+            updateFileStatus();
+            
+            // Обновляем статусную строку
+            updateStatusBar();
+            
+            return true;
+        } catch (err) {
+            console.error('Ошибка сохранения:', err);
+            alert('❌ Ошибка сохранения файла: ' + err.message);
+            return false;
+        }
+    }
+
+    // --- Обновление статуса файла ---
+    function updateFileStatus() {
+        if (isFileConnected && fileHandle) {
+            fileStatusIndicator.textContent = `🟢 Файл: ${fileName || 'data.txt'}`;
+            fileStatusIndicator.style.color = '#16a34a';
+            saveFileBtn.disabled = false;
+        } else {
+            fileStatusIndicator.textContent = '🔴 Файл не подключён';
+            fileStatusIndicator.style.color = '#ef4444';
+            saveFileBtn.disabled = true;
+        }
+    }
+
+    // --- Обработчики кнопок файла ---
+    connectFileBtn.addEventListener('click', async () => {
+        // Предлагаем выбрать или создать файл
+        const choice = confirm(
+            'Нажмите "OK" чтобы выбрать существующий файл data.txt\n' +
+            'Нажмите "Отмена" чтобы создать новый файл'
+        );
+        if (choice) {
+            await connectFile();
+        } else {
+            await createNewFile();
+        }
+    });
+
+    saveFileBtn.addEventListener('click', async () => {
+        await saveToFile();
+        if (isFileConnected) {
+            alert('✅ Данные сохранены в файл!');
+        }
+    });
+
+    // ============================================================
+    //  2. ОСНОВНАЯ ЛОГИКА ПРИЛОЖЕНИЯ
+    // ============================================================
+    
+    const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const TIMES = ['14:00-14:50', '15:00-15:50', '16:00-16:50', '17:00-17:50', '18:00-18:50', '19:00-19:50'];
+    const DAY_FULL = {
+        'Пн': 'Понедельник', 'Вт': 'Вторник', 'Ср': 'Среда',
+        'Чт': 'Четверг', 'Пт': 'Пятница', 'Сб': 'Суббота'
+    };
+    const FIRST_HALF = ['Пн', 'Вт', 'Ср'];
+    const SECOND_HALF = ['Чт', 'Пт', 'Сб'];
+
+    let registrations = [];
+    let availableSlots = {};
+    let lastEditorName = null;
+    let lastEditTime = null;
+    let editBtnVisible = false;
+
+    // DOM элементы
+    const childNameInput = document.getElementById('childName');
+    const childClassInput = document.getElementById('childClass');
+    const parentNameInput = document.getElementById('parentName');
+    const parentPhoneInput = document.getElementById('parentPhone');
+    const daySelect1 = document.getElementById('daySelect1');
+    const daySelect2 = document.getElementById('daySelect2');
+    const timeSelect1 = document.getElementById('timeSelect1');
+    const timeSelect2 = document.getElementById('timeSelect2');
+    const registerBtn = document.getElementById('registerBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const editBtn = document.getElementById('editBtn');
+    const calendarGrid = document.getElementById('calendarGrid');
+    const statusSlotCount = document.getElementById('statusSlotCount');
+    const statusLastEditor = document.getElementById('statusLastEditor');
+    const statusLastTime = document.getElementById('statusLastTime');
+    const modal = document.getElementById('editModal');
+    const modalBody = document.getElementById('modalBody');
+    const modalClose = document.getElementById('modalClose');
+    const modalCancel = document.getElementById('modalCancel');
+    const modalSave = document.getElementById('modalSave');
+    const resetFromModalBtn = document.getElementById('resetFromModalBtn');
+
+    // --- Получение начальных слотов ---
+    function getInitialSlots() {
+        const slots = {};
+        DAYS.forEach(d => { slots[d] = [...TIMES]; });
+        return slots;
+    }
+
+    // --- Загрузка данных из localStorage (резерв) ---
+    function loadFromLocalStorage() {
+        try {
+            const saved = localStorage.getItem('tutorData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                registrations = data.registrations || [];
+                availableSlots = data.availableSlots || getInitialSlots();
+                lastEditorName = data.lastEditor || null;
+                lastEditTime = data.lastTime || null;
+                return true;
+            }
+        } catch (e) {
+            console.warn('Ошибка загрузки из localStorage');
+        }
+        return false;
+    }
+
+    // --- Сохранение в localStorage (резерв) ---
+    function saveToLocalStorage() {
+        try {
+            localStorage.setItem('tutorData', JSON.stringify({
+                registrations,
+                availableSlots,
+                lastEditor: lastEditorName,
+                lastTime: lastEditTime
+            }));
+        } catch (e) {
+            console.warn('Ошибка сохранения в localStorage');
+        }
+    }
+
+    // --- Инициализация данных ---
+    function initData() {
+        // Пытаемся загрузить из localStorage
+        if (!loadFromLocalStorage()) {
+            // Если нет — создаём пустые
+            registrations = [];
+            availableSlots = getInitialSlots();
+            lastEditorName = null;
+            lastEditTime = null;
+        }
+        refreshAllUI();
+    }
+
+    // --- Обновление всего UI ---
+    function refreshAllUI() {
+        renderCalendar();
+        updateSlotCounter();
+        updateStatusBar();
+        refreshTimeOptions();
+        updateUndoButton();
+    }
+
+    // --- Функции обновления UI ---
+    function countTotalSlots() {
+        let total = 0;
+        for (const d of DAYS) {
+            total += (availableSlots[d] || []).length;
+        }
+        return total;
+    }
+
+    function updateSlotCounter() {
+        const total = countTotalSlots();
+        const freePlaces = Math.floor(total / 2);
+        statusSlotCount.textContent = freePlaces;
+        registerBtn.disabled = (total === 0);
+    }
+
+    function updateStatusBar() {
+        if (lastEditorName) {
+            statusLastEditor.textContent = lastEditorName;
+            statusLastTime.textContent = lastEditTime || '—';
+        } else {
+            statusLastEditor.textContent = '—';
+            statusLastTime.textContent = '—';
+        }
+    }
+
+    function updateUndoButton() {
+        undoBtn.disabled = (registrations.length === 0);
+    }
+
+    function refreshTimeOptions() {
+        // Для первого дня
+        const day = daySelect1.value;
+        const times = availableSlots[day] || [];
+        const currentValue = timeSelect1.value;
+        timeSelect1.innerHTML = '';
+        if (times.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '— нет слотов —';
+            opt.disabled = true;
+            timeSelect1.appendChild(opt);
+            timeSelect1.value = '';
+        } else {
+            times.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                timeSelect1.appendChild(opt);
+            });
+            if (times.includes(currentValue)) {
+                timeSelect1.value = currentValue;
+            } else {
+                timeSelect1.value = times[0] || '';
+            }
+        }
+
+        // Для второго дня
+        const day2 = daySelect2.value;
+        const times2 = availableSlots[day2] || [];
+        const currentValue2 = timeSelect2.value;
+        timeSelect2.innerHTML = '';
+        if (times2.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '— нет слотов —';
+            opt.disabled = true;
+            timeSelect2.appendChild(opt);
+            timeSelect2.value = '';
+        } else {
+            times2.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                timeSelect2.appendChild(opt);
+            });
+            if (times2.includes(currentValue2)) {
+                timeSelect2.value = currentValue2;
+            } else {
+                timeSelect2.value = times2[0] || '';
+            }
+        }
+    }
+
+    // ============================================================
+    //  3. РЕНДЕР КАЛЕНДАРЯ
+    // ============================================================
+    function renderCalendar() {
+        let html = '';
+        html += `<div class="calendar-cell day-header"></div>`;
+        DAYS.forEach(d => {
+            html += `<div class="calendar-cell day-header">${d}<br><small>${DAY_FULL[d]}</small></div>`;
+        });
+
+        TIMES.forEach(time => {
+            html += `<div class="calendar-cell time-label">${time}</div>`;
+            DAYS.forEach(day => {
+                const booked = registrations.filter(r => r.day === day && r.time === time);
+                const isBooked = booked.length > 0;
+                const isAvailable = availableSlots[day] && availableSlots[day].includes(time);
+
+                if (isBooked) {
+                    const rec = booked[0];
+                    const tooltipContent = `
+                        <div class="tooltip">
+                            <div><span class="tooltip-label">Ребенок</span><br><span class="tooltip-name">${rec.childName || '—'}</span></div>
+                            ${rec.childClass ? `<div style="margin-top:4px;"><span class="tooltip-label">Класс</span><br>${rec.childClass}</div>` : ''}
+                            <div style="margin-top:4px;"><span class="tooltip-label">Родитель</span><br>${rec.parentName || '—'}</div>
+                            <div style="margin-top:4px;"><span class="tooltip-label">Телефон</span><br>${rec.parentPhone || '—'}</div>
+                            <div style="margin-top:4px;font-size:10px;color:#94a3b8;">${DAY_FULL[rec.day]} · ${rec.time}</div>
+                        </div>
+                    `;
+                    html += `<div class="calendar-cell booked ${editBtnVisible ? 'tooltips-active' : ''}">
+                                <span class="child-name">${rec.childName || '—'}</span>
+                                <span class="time-tag">${time}</span>
+                                ${tooltipContent}
+                            </div>`;
+                } else if (isAvailable) {
+                    html += `<div class="calendar-cell free"></div>`;
+                } else {
+                    html += `<div class="calendar-cell" style="background:#f1f5f9; border-color:#e2e8f0; color:#94a3b8; font-size:10px;">—</div>`;
+                }
+            });
+        });
+        calendarGrid.innerHTML = html;
+    }
+
+    // ============================================================
+    //  4. РЕГИСТРАЦИЯ
+    // ============================================================
+    async function registerStudent() {
+        const childName = childNameInput.value.trim();
+        if (!childName) {
+            alert('Пожалуйста, введите имя ребенка.');
+            childNameInput.focus();
+            return false;
+        }
+
+        const parentName = parentNameInput.value.trim();
+        if (!parentName) {
+            alert('Пожалуйста, введите имя и отчество родителя.');
+            parentNameInput.focus();
+            return false;
+        }
+
+        const parentPhone = parentPhoneInput.value.trim();
+        if (!parentPhone) {
+            alert('Пожалуйста, введите телефон родителя.');
+            parentPhoneInput.focus();
+            return false;
+        }
+
+        const day1 = daySelect1.value;
+        const day2 = daySelect2.value;
+        const time1 = timeSelect1.value;
+        const time2 = timeSelect2.value;
+
+        if (!day1 || !day2 || !time1 || !time2) {
+            alert('Пожалуйста, выберите оба дня и время для каждого занятия.');
+            return false;
+        }
+
+        if (!FIRST_HALF.includes(day1)) {
+            alert('Первый день должен быть из первой половины недели: Пн, Вт или Ср.');
+            return false;
+        }
+
+        if (!SECOND_HALF.includes(day2)) {
+            alert('Второй день должен быть из второй половины недели: Чт, Пт или Сб.');
+            return false;
+        }
+
+        const dayOrder = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+        if (Math.abs(dayOrder.indexOf(day1) - dayOrder.indexOf(day2)) <= 1) {
+            alert(`Нельзя выбрать ${DAY_FULL[day1]} и ${DAY_FULL[day2]} — это соседние дни.`);
+            return false;
+        }
+
+        if (!availableSlots[day1]?.includes(time1)) {
+            alert(`Слот ${day1} ${time1} недоступен.`);
+            return false;
+        }
+        if (!availableSlots[day2]?.includes(time2)) {
+            alert(`Слот ${day2} ${time2} недоступен.`);
+            return false;
+        }
+
+        const childClass = childClassInput.value.trim();
+
+        // Добавляем первую запись
+        const idx1 = availableSlots[day1].indexOf(time1);
+        if (idx1 !== -1) availableSlots[day1].splice(idx1, 1);
+
+        registrations.push({
+            childName: childName,
+            childClass: childClass,
+            parentName: parentName,
+            parentPhone: parentPhone,
+            day: day1,
+            time: time1,
+            timestamp: Date.now()
+        });
+
+        // Добавляем вторую запись
+        const idx2 = availableSlots[day2].indexOf(time2);
+        if (idx2 !== -1) availableSlots[day2].splice(idx2, 1);
+
+        registrations.push({
+            childName: childName,
+            childClass: childClass,
+            parentName: parentName,
+            parentPhone: parentPhone,
+            day: day2,
+            time: time2,
+            timestamp: Date.now() + 1
+        });
+
+        // Обновляем данные
+        lastEditorName = parentName;
+        lastEditTime = new Date().toLocaleString('ru-RU');
+        isDataChanged = true;
+
+        // Сохраняем
+        saveToLocalStorage();
+        if (isFileConnected) {
+            await saveToFile();
+        }
+
+        // Очищаем поля
+        childNameInput.value = '';
+        childClassInput.value = '';
+        parentNameInput.value = '';
+        parentPhoneInput.value = '';
+        daySelect1.value = '';
+        daySelect2.value = '';
+
+        refreshAllUI();
+
+        alert(`✅ Запись успешно оформлена! ${childName} записан на ${DAY_FULL[day1]} ${time1} и ${DAY_FULL[day2]} ${time2}.`);
+        return true;
+    }
+
+    // ============================================================
+    //  5. ОТМЕНА ПОСЛЕДНЕЙ ЗАПИСИ
+    // ============================================================
+    async function undoLastRegistration() {
+        if (registrations.length === 0) {
+            alert('Нет записей для отмены.');
+            return;
+        }
+
+        const last = registrations[registrations.length - 1];
+        if (!confirm(`Отменить запись для ${last.childName} на ${DAY_FULL[last.day]} ${last.time}?`)) {
+            return;
+        }
+
+        // Удаляем последнюю запись
+        const removed = registrations.pop();
+        if (!availableSlots[removed.day]) availableSlots[removed.day] = [];
+        const order = TIMES;
+        const current = availableSlots[removed.day];
+        let insertPos = 0;
+        for (let i = 0; i < current.length; i++) {
+            if (order.indexOf(current[i]) < order.indexOf(removed.time)) {
+                insertPos = i + 1;
+            } else break;
+        }
+        availableSlots[removed.day].splice(insertPos, 0, removed.time);
+
+        lastEditorName = 'Отмена записи';
+        lastEditTime = new Date().toLocaleString('ru-RU');
+        isDataChanged = true;
+
+        saveToLocalStorage();
+        if (isFileConnected) {
+            await saveToFile();
+        }
+
+        refreshAllUI();
+        alert('✅ Запись отменена.');
+    }
+
+    // ============================================================
+    //  6. СБРОС ВСЕХ ЗАПИСЕЙ
+    // ============================================================
+    async function resetAll() {
+        if (registrations.length === 0 && countTotalSlots() === 36) {
+            alert('Все слоты уже доступны.');
+            return;
+        }
+        if (!confirm('Сбросить все записи и восстановить все слоты?')) return;
+
+        registrations = [];
+        availableSlots = getInitialSlots();
+        lastEditorName = 'Сброс всех записей';
+        lastEditTime = new Date().toLocaleString('ru-RU');
+        isDataChanged = true;
+
+        saveToLocalStorage();
+        if (isFileConnected) {
+            await saveToFile();
+        }
+
+        refreshAllUI();
+        closeModal();
+        alert('✅ Все записи сброшены.');
+    }
+
+    // ============================================================
+    //  7. МОДАЛЬНОЕ ОКНО
+    // ============================================================
+    function openModal() {
+        renderModalTable();
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function renderModalTable() {
+        if (registrations.length === 0) {
+            modalBody.innerHTML = `<div class="empty-table-msg">📭 Нет записей для редактирования</div>`;
+            return;
+        }
+
+        let html = `
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ребенок</th>
+                        <th>Класс</th>
+                        <th>Родитель</th>
+                        <th>Телефон</th>
+                        <th>День</th>
+                        <th>Время</th>
+                        <th style="text-align:center;">Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        registrations.forEach((reg, index) => {
+            const dayOptions = DAYS.map(d => 
+                `<option value="${d}" ${d === reg.day ? 'selected' : ''}>${DAY_FULL[d]}</option>`
+            ).join('');
+
+            const timeOptions = TIMES.map(t => 
+                `<option value="${t}" ${t === reg.time ? 'selected' : ''}>${t}</option>`
+            ).join('');
+
+            html += `
+                <tr data-index="${index}">
+                    <td>${index + 1}</td>
+                    <td><input type="text" class="edit-child-name" value="${reg.childName || ''}" placeholder="Имя"></td>
+                    <td><input type="text" class="edit-child-class" value="${reg.childClass || ''}" placeholder="Класс"></td>
+                    <td><input type="text" class="edit-parent-name" value="${reg.parentName || ''}" placeholder="Родитель"></td>
+                    <td><input type="text" class="edit-parent-phone" value="${reg.parentPhone || ''}" placeholder="Телефон"></td>
+                    <td><select class="edit-day">${dayOptions}</select></td>
+                    <td><select class="edit-time">${timeOptions}</select></td>
+                    <td style="text-align:center;">
+                        <button class="btn-delete-row" data-index="${index}">🗑 Удалить</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        modalBody.innerHTML = html;
+
+        document.querySelectorAll('.btn-delete-row').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const index = parseInt(this.dataset.index);
+                if (confirm(`Удалить запись для ${registrations[index].childName}?`)) {
+                    const removed = registrations.splice(index, 1)[0];
+                    if (!availableSlots[removed.day]) availableSlots[removed.day] = [];
+                    const order = TIMES;
+                    const current = availableSlots[removed.day];
+                    let insertPos = 0;
+                    for (let i = 0; i < current.length; i++) {
+                        if (order.indexOf(current[i]) < order.indexOf(removed.time)) {
+                            insertPos = i + 1;
+                        } else break;
+                    }
+                    availableSlots[removed.day].splice(insertPos, 0, removed.time);
+                    
+                    lastEditorName = 'Удаление записи';
+                    lastEditTime = new Date().toLocaleString('ru-RU');
+                    isDataChanged = true;
+                    
+                    saveToLocalStorage();
+                    if (isFileConnected) {
+                        await saveToFile();
+                    }
+                    
+                    renderModalTable();
+                    refreshAllUI();
+                }
+            });
+        });
+    }
+
+    async function saveModalChanges() {
+        const rows = document.querySelectorAll('#modalBody tbody tr');
+        const newRegistrations = [];
+        let hasError = false;
+
+        for (const row of rows) {
+            const childName = row.querySelector('.edit-child-name').value.trim();
+            const childClass = row.querySelector('.edit-child-class').value.trim();
+            const parentName = row.querySelector('.edit-parent-name').value.trim();
+            const parentPhone = row.querySelector('.edit-parent-phone').value.trim();
+            const day = row.querySelector('.edit-day').value;
+            const time = row.querySelector('.edit-time').value;
+
+            if (!childName || !parentName || !parentPhone || !day || !time) {
+                alert('Все поля должны быть заполнены.');
+                hasError = true;
+                break;
+            }
+
+            newRegistrations.push({
+                childName,
+                childClass,
+                parentName,
+                parentPhone,
+                day,
+                time,
+                timestamp: Date.now()
+            });
+        }
+
+        if (hasError) return;
+
+        // Проверяем валидность новых данных
+        const childCounts = {};
+        const childDays = {};
+        for (const reg of newRegistrations) {
+            childCounts[reg.childName] = (childCounts[reg.childName] || 0) + 1;
+            if (!childDays[reg.childName]) childDays[reg.childName] = [];
+            childDays[reg.childName].push(reg.day);
+        }
+
+        for (const [childName, count] of Object.entries(childCounts)) {
+            if (count !== 2) {
+                alert(`Ребенок ${childName} имеет ${count} занятие(й). Необходимо ровно 2 занятия.`);
+                return;
+            }
+        }
+
+        for (const [childName, days] of Object.entries(childDays)) {
+            const d1 = days[0];
+            const d2 = days[1];
+            const d1First = FIRST_HALF.includes(d1);
+            const d2First = FIRST_HALF.includes(d2);
+            if ((d1First && d2First) || (!d1First && !d2First)) {
+                alert(`Для ребенка ${childName} оба дня из одной половины недели.`);
+                return;
+            }
+            const dayOrder = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+            if (Math.abs(dayOrder.indexOf(d1) - dayOrder.indexOf(d2)) <= 1) {
+                alert(`Для ребенка ${childName} выбраны соседние дни: ${DAY_FULL[d1]} и ${DAY_FULL[d2]}.`);
+                return;
+            }
+        }
+
+        // Восстанавливаем все слоты
+        availableSlots = getInitialSlots();
+        
+        // Проверяем доступность слотов
+        for (const reg of newRegistrations) {
+            const idx = availableSlots[reg.day].indexOf(reg.time);
+            if (idx === -1) {
+                alert(`Конфликт: слот ${DAY_FULL[reg.day]} ${reg.time} уже занят.`);
+                return;
+            }
+            availableSlots[reg.day].splice(idx, 1);
+        }
+
+        registrations = newRegistrations;
+        lastEditorName = 'Редактирование записей';
+        lastEditTime = new Date().toLocaleString('ru-RU');
+        isDataChanged = true;
+
+        saveToLocalStorage();
+        if (isFileConnected) {
+            await saveToFile();
+        }
+
+        refreshAllUI();
+        closeModal();
+        alert('✅ Изменения сохранены!');
+    }
+
+    // ============================================================
+    //  8. ОБРАБОТЧИКИ СОБЫТИЙ
+    // ============================================================
+    document.getElementById('registrationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        registerStudent();
+    });
+
+    daySelect1.addEventListener('change', refreshTimeOptions);
+    daySelect2.addEventListener('change', refreshTimeOptions);
+    undoBtn.addEventListener('click', undoLastRegistration);
+    editBtn.addEventListener('click', openModal);
+    modalClose.addEventListener('click', closeModal);
+    modalCancel.addEventListener('click', closeModal);
+    modalSave.addEventListener('click', saveModalChanges);
+    resetFromModalBtn.addEventListener('click', resetAll);
+
+    modal.addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+        }
+        if (e.altKey && e.ctrlKey && e.shiftKey && e.key === 'S') {
+            e.preventDefault();
+            editBtnVisible = !editBtnVisible;
+            if (editBtnVisible) {
+                editBtn.classList.add('visible');
+                editBtn.style.display = 'inline-flex';
+                document.querySelectorAll('.calendar-cell.booked').forEach(el => {
+                    el.classList.add('tooltips-active');
+                });
+            } else {
+                editBtn.classList.remove('visible');
+                editBtn.style.display = 'none';
+                document.querySelectorAll('.calendar-cell.booked').forEach(el => {
+                    el.classList.remove('tooltips-active');
+                });
+            }
+        }
+        // Ctrl+S для сохранения в файл
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+            e.preventDefault();
+            if (isFileConnected) {
+                saveToFile().then(() => {
+                    alert('✅ Данные сохранены в файл!');
+                });
+            } else {
+                alert('❌ Сначала подключите файл (кнопка "Подключить файл").');
+            }
+        }
+    });
+
+    // ============================================================
+    //  9. ИНИЦИАЛИЗАЦИЯ
+    // ============================================================
+    function init() {
+        initData();
+        editBtn.style.display = 'none';
+        editBtnVisible = false;
+        document.querySelectorAll('.calendar-cell.booked').forEach(el => {
+            el.classList.remove('tooltips-active');
+        });
+        updateFileStatus();
+        
+        // Автосохранение в localStorage каждые 30 секунд
+        setInterval(() => {
+            saveToLocalStorage();
+            if (isFileConnected && isDataChanged) {
+                saveToFile();
+            }
+        }, 30000);
+    }
+
+    init();
+</script>
+</body>
+</html>
